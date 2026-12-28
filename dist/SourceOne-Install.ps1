@@ -34,9 +34,10 @@ try {
     Quit 11 'No installer: pass -InstallerPath or build with an embedded installer.'
   }
   if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { Quit 11 "Installer not found: $exe" }
-  $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+  $hash = & { $WhatIfPreference = $false; (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash }
   Log "sha256=$hash"
-  if ($ExpectedSha256 -and $ExpectedSha256 -ne '__SHA256__' -and $hash -ne $ExpectedSha256) { Quit 12 'SHA-256 mismatch.' }
+  if (-not $ExpectedSha256 -or $ExpectedSha256 -eq '__SHA256__') { Quit 18 'No expected SHA-256 supplied; refusing to install unverified.' }
+    if ($hash -ne $ExpectedSha256) { Quit 12 'SHA-256 mismatch.' }
   if ($RequireSignature) {
     $sig = Get-AuthenticodeSignature -LiteralPath $exe
     if ($sig.Status -ne 'Valid') { Quit 13 "Signature status: $($sig.Status)" }
