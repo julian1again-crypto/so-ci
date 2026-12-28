@@ -37,6 +37,9 @@ jobs:
             if (-not $ok) { $global:fail++ }
           }
           T 'correct hash'        0  @('-InstallerPath', $d, '-ExpectedSha256', $h, '-WhatIf')
+          T 'correct hash, no WhatIf' 17 @('-InstallerPath', $d, '-ExpectedSha256', $h)
+          T 'wrong hash, no WhatIf' 12 @('-InstallerPath', $d, '-ExpectedSha256', $bad)
+          T 'unsigned+RequireSig, no WhatIf' 13 @('-InstallerPath', $d, '-ExpectedSha256', $h, '-RequireSignature')
           T 'wrong hash'          12 @('-InstallerPath', $d, '-ExpectedSha256', $bad, '-WhatIf')
           T 'no installer given'  11 @('-WhatIf')
           T 'missing file'        11 @('-InstallerPath', "$env:RUNNER_TEMP\nope.exe", '-WhatIf')
