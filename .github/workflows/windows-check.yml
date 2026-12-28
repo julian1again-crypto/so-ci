@@ -46,4 +46,4 @@ jobs:
           T 'unsigned + RequireSig' 13 @('-InstallerPath', $d, '-ExpectedSha256', $h, '-RequireSignature', '-WhatIf')
           T 'no hash, WhatIf' 18 @('-InstallerPath', $d, '-WhatIf')
           T 'no hash, no WhatIf' 18 @('-InstallerPath', $d)
-          if ($global:fail) { exit 1 }
+          exit $global:fail
