@@ -34,7 +34,7 @@ try {
     Quit 11 'No installer: pass -InstallerPath or build with an embedded installer.'
   }
   if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { Quit 11 "Installer not found: $exe" }
-  $hash = & { $WhatIfPreference = $false; (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash }
+  $fs = [IO.File]::OpenRead($PSCmdlet.GetUnresolvedProviderPathFromPSPath($exe)); try { $hash = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($fs))).Replace('-','') } finally { $fs.Dispose() }
   Log "sha256=$hash"
   if (-not $ExpectedSha256 -or $ExpectedSha256 -eq '__SHA256__') { Quit 18 'No expected SHA-256 supplied; refusing to install unverified.' }
     if ($hash -ne $ExpectedSha256) { Quit 12 'SHA-256 mismatch.' }
