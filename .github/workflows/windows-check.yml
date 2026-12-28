@@ -14,4 +14,4 @@ jobs:
       - name: Sentinels still present
         shell: pwsh
         run: |
-          if (Select-String -Path dist/SourceOne-Install.ps1 -Pattern 'SENDER-SUPPLIED') { "SENTINEL PRESENT (expected)" } else { "SENTINEL MISSING"; exit 1 }
+          if (Select-String -Path dist/SourceOne-Install.ps1 -Pattern '__SHA256__') { "SENTINEL PRESENT (expected)" } else { "SENTINEL MISSING"; exit 1 }
