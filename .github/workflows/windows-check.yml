@@ -23,6 +23,7 @@ jobs:
           Set-Content -Path $d -Value 'stand-in, not a real installer'
           $h = (Get-FileHash $d -Algorithm SHA256).Hash
           "stand-in sha256=$h"
+          "stand-in sha256=$h"
           $bad = ('0' * 64)
           $global:fail = 0
           function Run($a) {
