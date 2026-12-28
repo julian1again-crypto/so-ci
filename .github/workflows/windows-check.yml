@@ -15,3 +15,30 @@ jobs:
         shell: pwsh
         run: |
           if (Select-String -Path dist/SourceOne-Install.ps1 -Pattern '__SHA256__') { "SENTINEL PRESENT (expected)" } else { "SENTINEL MISSING"; exit 1 }
+      - name: Gate tests (WhatIf, stand-in file)
+        shell: powershell
+        run: |
+          $s = "$PWD\dist\SourceOne-Install.ps1"
+          $d = Join-Path $env:RUNNER_TEMP 'dummy.exe'
+          Set-Content -Path $d -Value 'stand-in, not a real installer'
+          $h = (Get-FileHash $d -Algorithm SHA256).Hash
+          $bad = ('0' * 64)
+          $global:fail = 0
+          function Run($a) {
+            & powershell -NoProfile -ExecutionPolicy Bypass -File $s @a | Out-Null
+            return $LASTEXITCODE
+          }
+          function T($name, $expect, $a) {
+            $rc = Run $a
+            $ok = ($rc -eq $expect)
+            "{0,-34} expect={1} got={2} {3}" -f $name, $expect, $rc, $(if ($ok) {'PASS'} else {'FAIL'})
+            if (-not $ok) { $global:fail++ }
+          }
+          T 'correct hash'        0  @('-InstallerPath', $d, '-ExpectedSha256', $h, '-WhatIf')
+          T 'wrong hash'          12 @('-InstallerPath', $d, '-ExpectedSha256', $bad, '-WhatIf')
+          T 'no installer given'  11 @('-WhatIf')
+          T 'missing file'        11 @('-InstallerPath', "$env:RUNNER_TEMP\nope.exe", '-WhatIf')
+          T 'unsigned + RequireSig' 13 @('-InstallerPath', $d, '-ExpectedSha256', $h, '-RequireSignature', '-WhatIf')
+          $rc = Run @('-InstallerPath', $d, '-WhatIf')
+          "FINDING no-hash run: exit=$rc (0 = unverified install would proceed)"
+          if ($global:fail) { exit 1 }
