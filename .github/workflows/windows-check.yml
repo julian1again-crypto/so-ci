@@ -1,0 +1,17 @@
+name: windows-check
+on: workflow_dispatch
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse installer script
+        shell: pwsh
+        run: |
+          $e = $null; $t = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/dist/SourceOne-Install.ps1", [ref]$t, [ref]$e) | Out-Null
+          if ($e.Count) { $e | Out-String; exit 1 } else { "PARSE OK" }
+      - name: Sentinels still present
+        shell: pwsh
+        run: |
+          if (Select-String -Path dist/SourceOne-Install.ps1 -Pattern 'SENDER-SUPPLIED') { "SENTINEL PRESENT (expected)" } else { "SENTINEL MISSING"; exit 1 }
